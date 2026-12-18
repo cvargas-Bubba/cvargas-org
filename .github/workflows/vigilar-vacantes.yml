@@ -1,0 +1,53 @@
+# Revisa cada 3 horas las vacantes de admisión del Instituto San Martín y
+# avisa por correo si cambian. Lista de correos: cvargas.org/vacantes.
+# Detalle en .github/vigilante/vigilar_vacantes.py y en el README.
+name: Vigilar vacantes ISM
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # cada 3 h, a los :17 (hora UTC)
+  workflow_dispatch:
+    inputs:
+      probar:
+        description: "Mandar un correo de prueba a la lista"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write   # solo para el paso que mantiene viva la programación
+
+concurrency:
+  group: vigilar-vacantes
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/vigilante
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet requests google-cloud-firestore
+
+      - name: Revisar la página
+        env:
+          FIREBASE_CUENTA_SERVICIO: ${{ secrets.FIREBASE_CUENTA_SERVICIO }}
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_CLAVE_APP: ${{ secrets.GMAIL_CLAVE_APP }}
+          PROBAR: ${{ inputs.probar && '1' || '0' }}
+        run: python .github/vigilante/vigilar_vacantes.py
+
+      # GitHub apaga las tareas programadas de un repositorio público que pasa
+      # 60 días sin cambios. Volver a habilitarla reinicia esa cuenta.
+      - name: Mantener viva la programación
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/vigilar-vacantes.yml/enable" || true

@@ -81,6 +81,61 @@ modificar ni borrar desde fuera.
 El panel está en `visitas/`, es una tarjeta privada del índice, y resume por
 app, por día y en detalle las últimas doscientas.
 
+## El vigilante de vacantes
+
+`vacantes/` es una tarjeta privada que vigila las vacantes de admisión del
+Instituto San Martín (Curicó): cada 3 horas GitHub Actions lee la sección
+«Vacantes disponibles» de <https://www.ism.maristas.cl/colegio/admision> y, si
+cambió, manda un correo a cada dirección de la lista (en copia oculta).
+
+| Pieza | Qué hace |
+|---|---|
+| `.github/workflows/vigilar-vacantes.yml` | la programación (cada 3 h, a los :17, hora UTC) y el botón para correrlo a mano |
+| `.github/vigilante/vigilar_vacantes.py` | lee la página, compara, avisa y guarda |
+| `vacantes/` | el panel: vacantes de hoy, la lista de correos y los cambios detectados |
+
+Todo se guarda en un documento de Firestore, `vigilantes/vacantes-ism`. La
+lista de correos se edita solo desde el panel; el resto lo escribe el vigilante.
+
+**No depende de que el PC esté prendido.** Corre en los servidores de GitHub.
+
+### Lo que hay que configurar una vez
+
+1. **Reglas de Firestore** (consola de Firebase, proyecto `fierro-y-veta`,
+   Firestore → Reglas). Dentro de `match /databases/{database}/documents { … }`
+   agregar:
+
+   ```
+   match /vigilantes/{doc} {
+     allow read, write: if request.auth != null
+       && request.auth.token.email == "cavargasm.cuentas@gmail.com";
+   }
+   ```
+
+2. **Cuenta de servicio**, para que GitHub lea y escriba ese documento:
+   Configuración del proyecto → Cuentas de servicio → *Generar nueva clave
+   privada*. Baja un JSON: va entero en el secreto `FIREBASE_CUENTA_SERVICIO`.
+   Después borrar el archivo descargado.
+
+3. **Gmail que envía**: en <https://myaccount.google.com/apppasswords> crear una
+   contraseña de aplicación (pide tener verificación en dos pasos). El correo
+   va en `GMAIL_USUARIO` y esa contraseña de 16 letras en `GMAIL_CLAVE_APP`.
+
+Los tres secretos van en GitHub → el repositorio → Settings → Secrets and
+variables → Actions → *New repository secret*. Mientras falte alguno, el
+vigilante no hace nada y no marca error.
+
+### Probarlo
+
+Agregar los correos en cvargas.org/vacantes y en GitHub → Actions → *Vigilar
+vacantes ISM* → *Run workflow*, marcando «Mandar un correo de prueba». La
+primera vuelta solo guarda las vacantes de ese momento; desde ahí avisa cuando
+cambien.
+
+GitHub apaga las tareas programadas de un repositorio público tras 60 días sin
+cambios: el último paso del flujo la vuelve a habilitar en cada vuelta para que
+eso no pase.
+
 ## La página del taller
 
 **Todo su contenido se edita en [`fierro-y-veta/datos.js`](fierro-y-veta/datos.js)**:

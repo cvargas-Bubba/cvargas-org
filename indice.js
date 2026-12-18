@@ -52,6 +52,13 @@ const MODULOS = [
     texto: "Quién abre cada aplicación, cuántas veces y desde dónde llegó.",
     url: "visitas/",
     privada: true
+  },
+  {
+    nombre: "Vacantes ISM",
+    bajada: "Solo tuyo",
+    texto: "Avisa por correo cuando cambian las vacantes del Instituto San Martín.",
+    url: "vacantes/",
+    privada: true
   }
 ];
 

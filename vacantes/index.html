@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Vacantes ISM · cvargas.org</title>
+<meta name="theme-color" content="#14110F">
+<link rel="icon" href="../marca/fv-monograma.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../indice.css?v=20261102e">
+<link rel="stylesheet" href="../visitas/visitas.css?v=20261102e">
+<style>
+[hidden]{display:none!important}
+.bloque { margin-bottom: 34px; }
+.cursos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.meta { color: var(--suave); font-size: 13px; margin: 10px 0 0; }
+.meta a { color: var(--acento); }
+.error { color: #E8806A; font-size: 13px; margin: 8px 0 0; }
+.agregar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.agregar .campo { flex: 1 1 260px; width: auto; }
+.lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linea); border-radius: 12px; }
+.lista li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--linea) 50%, transparent); }
+.lista li:last-child { border-bottom: 0; }
+.lista .vacio { color: var(--suave); }
+.guardado { color: var(--suave); font-size: 12.5px; min-height: 1.2em; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div class="cab-in">
+    <a class="sitio" href="../">cvargas<span>.org</span> <span class="donde">vacantes</span></a>
+    <div class="sesion">
+      <span class="sesion-q" id="sesionQuien" hidden></span>
+      <button class="btn btn-linea" id="btnSesion">Entrar</button>
+    </div>
+  </div>
+</header>
+
+<main class="hoja">
+  <p class="cargando" id="estado">Comprobando tu sesión…</p>
+
+  <div id="panel" hidden>
+    <section class="bloque">
+      <h2 class="rotulo">Vacantes publicadas · Instituto San Martín, Curicó</h2>
+      <ul class="cursos" id="cursos"></ul>
+      <p class="meta" id="revision"></p>
+      <p class="error" id="error" hidden></p>
+    </section>
+
+    <section class="bloque">
+      <h2 class="rotulo">Avisar a estos correos</h2>
+      <form class="agregar" id="formCorreo">
+        <input class="campo" id="nuevoCorreo" type="email" placeholder="correo@ejemplo.cl" autocomplete="email" spellcheck="false">
+        <button class="btn btn-lleno" type="submit">Agregar</button>
+      </form>
+      <ul class="lista" id="correos"></ul>
+      <p class="guardado" id="guardado"></p>
+    </section>
+
+    <section class="bloque">
+      <h2 class="rotulo">Cambios detectados</h2>
+      <div class="tabla-env">
+        <table class="tabla" id="historial">
+          <thead><tr><th>Cuándo</th><th>Antes</th><th>Ahora</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="pie-nota">Se revisa cada 3 horas, desde GitHub, la sección «Vacantes disponibles» de
+      <a class="enlace" href="https://www.ism.maristas.cl/colegio/admision" target="_blank" rel="noopener">la página de Admisión</a>.
+      Si cambia, llega un correo a cada dirección de la lista, sin que vean las demás.</p>
+  </div>
+</main>
+
+<div class="acceso" id="acceso" hidden>
+  <form class="acceso-card" id="accesoForm">
+    <h1 class="acceso-t">Entrar</h1>
+    <p class="acceso-h">Este panel es solo tuyo.</p>
+    <label for="acCorreo">Correo</label>
+    <input class="campo" id="acCorreo" type="email" autocomplete="username" spellcheck="false">
+    <label for="acClave">Contraseña</label>
+    <input class="campo" id="acClave" type="password" autocomplete="current-password">
+    <p class="acceso-aviso" id="accesoAviso" hidden></p>
+    <button class="btn btn-lleno" type="submit" id="acEntrar">Entrar</button>
+    <div class="acceso-pie">
+      <button type="button" class="enlace" id="acOlvide">Olvidé mi contraseña</button>
+      <a class="enlace" href="../">Volver</a>
+    </div>
+  </form>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="../muebles/nube.js?v=20261102e"></script>
+<script src="vacantes.js?v=20261218a"></script>
+<script src="../registro.js?v=20261102c" data-app="vacantes"></script>
+</body>
+</html>
