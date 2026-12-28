@@ -199,6 +199,74 @@ function cortar(pcm) {
   return trozos;
 }
 
+// ---------- Groq (opcional): modelo grande por internet, con la clave de quien usa la app ----------
+const claveGroq = () => localStorage.getItem("tv2-groq") || "";
+const usarGroq = () => !!claveGroq() && $("motorTexto").value === "groq";
+
+function pintarGroq() {
+  $("elegirMotor").hidden = $("borrarGroq").hidden = !claveGroq();
+  $("claveGroq").placeholder = claveGroq() ? "Clave guardada" : "gsk_…";
+}
+$("motorTexto").value = localStorage.getItem("tv2-motor") || "groq";
+$("motorTexto").onchange = () => localStorage.setItem("tv2-motor", $("motorTexto").value);
+$("formGroq").onsubmit = async e => {
+  e.preventDefault();
+  const clave = $("claveGroq").value.trim();
+  const aviso = (m, error = false) => {
+    $("estadoGroq").textContent = m;
+    $("estadoGroq").classList.toggle("error", error);
+  };
+  if (!clave) return aviso("Pega la clave primero.", true);
+  aviso("Comprobando…");
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + clave } });
+    if (r.status === 401) return aviso("Groq no reconoce esa clave. Cópiala de nuevo completa.", true);
+    if (!r.ok) return aviso(`Groq no pudo comprobar la clave (${r.status}). Inténtalo en un rato.`, true);
+  } catch {
+    return aviso("No se pudo comprobar la clave. Revisa tu conexión.", true);
+  }
+  localStorage.setItem("tv2-groq", clave);
+  localStorage.setItem("tv2-motor", $("motorTexto").value = "groq");
+  $("claveGroq").value = "";
+  pintarGroq();
+  aviso("Listo: desde ahora se transcribe con Groq.");
+};
+$("borrarGroq").onclick = () => {
+  localStorage.removeItem("tv2-groq");
+  pintarGroq();
+  $("estadoGroq").textContent = "Clave borrada. Se transcribe en el teléfono.";
+};
+pintarGroq();
+
+async function transcribirGroq(blob) {
+  if (blob.size > 25e6) throw new Error("Groq acepta hasta 25 MB. Usa un audio más corto o elige «Este teléfono».");
+  // Groq decide el formato por la extensión y no conoce .opus, la de los audios de WhatsApp (son ogg).
+  const deTipo = /mp4|m4a|aac/.test(blob.type) ? "m4a" : /ogg|opus/.test(blob.type) ? "ogg" : /webm/.test(blob.type) ? "webm" : "";
+  const ext = (blob.name?.split(".").pop().toLowerCase() || deTipo || "m4a").replace("opus", "ogg");
+  const datos = new FormData();
+  datos.append("file", blob, "audio." + ext);
+  datos.append("model", "whisper-large-v3");
+  datos.append("language", "es");
+  datos.append("temperature", "0");
+  let r;
+  try {
+    r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions",
+      { method: "POST", headers: { Authorization: "Bearer " + claveGroq() }, body: datos });
+  } catch {
+    throw new Error("No se pudo conectar con Groq. Revisa tu conexión o elige «Este teléfono».");
+  }
+  if (r.status === 401) throw new Error("Groq ya no acepta la clave. Guarda una nueva más abajo.");
+  if (r.status === 429) throw new Error("Se llegó al límite gratis de Groq. Espera un rato o elige «Este teléfono».");
+  if (!r.ok) throw new Error(`Groq no pudo transcribir este audio (${r.status}).`);
+  return (await r.json()).text.trim();
+}
+
+async function transcribirTelefono(trozos) {
+  localStorage.setItem(MARCA, "1");
+  return despierto(() => pedir("texto",
+    { trozos, telefono: TELEFONO, minimo: !!localStorage.getItem("tv2-minimo") }, estadoTexto, "Pasando a texto…"));
+}
+
 async function transcribir(blob) {
   audioOrigen = blob;
   if (urlOrigen) URL.revokeObjectURL(urlOrigen);
@@ -210,10 +278,14 @@ async function transcribir(blob) {
   $("grabar").disabled = $("elegir").disabled = true;
   estadoTexto("Preparando…");
   try {
-    const trozos = cortar(await decodificar(blob));
-    localStorage.setItem(MARCA, "1");
-    const texto = trozos.length && await despierto(() => pedir("texto",
-      { trozos, telefono: TELEFONO, minimo: !!localStorage.getItem("tv2-minimo") }, estadoTexto, "Pasando a texto…"));
+    const groq = usarGroq();
+    let trozos = null;
+    try { trozos = cortar(await decodificar(blob)); } catch (e) { if (!groq) throw e; } // Groq lee más formatos
+    let texto = "";
+    if (groq && trozos?.length !== 0) { // en silencio Whisper inventa frases: no se envía
+      estadoTexto("Pasando a texto con Groq…");
+      texto = await transcribirGroq(blob);
+    } else if (trozos?.length) texto = await transcribirTelefono(trozos);
     if (!texto) throw new Error("No se escuchó ninguna voz en el audio.");
     $("transcrito").value = texto;
     $("resultadoTexto").hidden = false;

@@ -140,13 +140,16 @@ eso no pase.
 ## Texto a Voz
 
 `voz/` convierte texto en un MP3 y audio en texto, **dentro del navegador**: lo que
-se escribe o se graba no se envía a ningún servidor. La tarjeta es privada en el
+se escribe o se graba no se envía a ningún servidor, salvo que se active Groq. La tarjeta es privada en el
 índice, pero la dirección funciona sin sesión.
 
 - Voz: [Piper](https://huggingface.co/rhasspy/piper-voices) con onnxruntime-web,
   piper-phonemize (espeak-ng) y lamejs, en `worker-voz.js`. La voz argentina deriva
   de [OpenSLR 61](https://www.openslr.org/61/) (CC BY-SA 4.0). No hay voz chilena.
 - Transcripción: Whisper base con transformers.js, en `worker-texto.js`.
+- Opcional: con una clave propia de Groq se transcribe con Whisper large-v3 (plan gratis:
+  100 pedidos y 2 horas de audio al día). La clave queda en el navegador (`tv2-groq`), nunca
+  en el repositorio, y en ese modo el audio sí se envía a Groq.
 - Las librerías vienen de jsDelivr y los modelos de Hugging Face; quedan guardados
   en el navegador después de la primera descarga.
 - Al editar un worker hay que subir su versión en `app.js`, y la de `app.js` en

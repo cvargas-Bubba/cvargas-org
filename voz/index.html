@@ -39,6 +39,12 @@
   .acciones button { flex: 1 1 200px; }
   #whatsapp { background: #126b43; color: #fff; border-color: transparent; }
   [role=status] { min-height: 1.5em; margin: 12px 0 0; color: var(--suave); }
+  #ajusteGroq { margin-top: 24px; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; }
+  #ajusteGroq summary { cursor: pointer; font-weight: 600; }
+  #ajusteGroq a { color: inherit; }
+  #ajusteGroq input { font: inherit; color: inherit; width: 100%; padding: 10px; margin: 4px 0 12px;
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; }
+  #elegirMotor { display: block; margin-bottom: 16px; font-size: .9rem; color: var(--suave); }
   .pie { margin-top: 32px; font-size: .85rem; color: var(--suave); }
   .error { color: var(--error) !important; }
   .modos { display: flex; gap: 8px; margin-bottom: 20px; }
@@ -95,6 +101,12 @@
   </div>
 
   <div id="panelTexto" hidden>
+    <label id="elegirMotor" hidden>Transcribir con
+      <select id="motorTexto">
+        <option value="groq">Groq: más preciso, envía el audio</option>
+        <option value="telefono">Este teléfono: privado, menos preciso</option>
+      </select>
+    </label>
     <div class="fuente">
       <button id="grabar">Grabar</button>
       <button id="elegir">Elegir un audio…</button>
@@ -110,10 +122,25 @@
         <button id="copiar">Copiar texto</button>
       </div>
     </section>
+    <details id="ajusteGroq">
+      <summary>Transcripción más precisa (gratis)</summary>
+      <p>Usa el modelo grande de Groq por internet. Crea una clave en
+        <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> y pégala aquí.
+        Se guarda solo en este teléfono. Con esta opción, el audio se envía a Groq.</p>
+      <form id="formGroq">
+        <label for="claveGroq">Clave de Groq</label>
+        <input id="claveGroq" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…">
+        <div class="fuente">
+          <button type="submit">Guardar clave</button>
+          <button type="button" id="borrarGroq" hidden>Borrar clave</button>
+        </div>
+        <p id="estadoGroq" role="status"></p>
+      </form>
+    </details>
   </div>
-  <p class="pie">Lo que escribes y grabas no sale de tu teléfono. La primera vez cada modo descarga unos 80 MB: mejor con WiFi.</p>
+  <p class="pie">Lo que escribes y grabas no sale de tu teléfono, salvo que transcribas con Groq. La primera vez cada modo del teléfono descarga unos 80 MB: mejor con WiFi.</p>
 </main>
-<script type="module" src="app.js?v=20261228b"></script>
+<script type="module" src="app.js?v=20261228c"></script>
 <script src="../registro.js?v=20261102e" data-app="voz"></script>
 </body>
 </html>
