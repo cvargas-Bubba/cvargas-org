@@ -47,6 +47,13 @@ const MODULOS = [
     url: "cuentas/"
   },
   {
+    nombre: "Texto a Voz",
+    bajada: "Solo tuyo",
+    texto: "Escribe y escúchalo, o graba y pásalo a texto. Se comparte por WhatsApp.",
+    url: "voz/",
+    privada: true
+  },
+  {
     nombre: "Visitas",
     bajada: "Solo tuyo",
     texto: "Quién abre cada aplicación, cuántas veces y desde dónde llegó.",

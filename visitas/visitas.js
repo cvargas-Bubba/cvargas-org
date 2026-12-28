@@ -8,7 +8,7 @@
 
   const NOMBRES = {
     indice: "Índice", "fierro-y-veta": "Fierro & Veta", muebles: "Cotizador",
-    "dxf-kml": "DXF a KML", aridos: "Patio de áridos", cuentas: "Cuentas claras",
+    "dxf-kml": "DXF a KML", aridos: "Patio de áridos", cuentas: "Cuentas claras", voz: "Texto a Voz",
     vacantes: "Vacantes ISM"
   };
   const nombre = (a) => NOMBRES[a] || a;

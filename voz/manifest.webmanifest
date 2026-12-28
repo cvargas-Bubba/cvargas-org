@@ -1,0 +1,9 @@
+{
+  "name": "Texto a Voz",
+  "short_name": "Texto a Voz",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#131816",
+  "theme_color": "#131816",
+  "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png" }]
+}

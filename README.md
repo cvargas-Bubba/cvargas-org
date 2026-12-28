@@ -13,6 +13,7 @@ tarjetas de cada módulo y el ingreso. Sitio estático, sin framework ni build.
 | `dxf-kml/` | cvargas.org/dxf-kml | conversor de planos DXF a KML |
 | `aridos/` | cvargas.org/aridos | prototipo de venta de áridos |
 | `cuentas/` | cvargas.org/cuentas | ingresos, gastos y metas de ahorro |
+| `voz/` | cvargas.org/voz | texto a audio y audio a texto |
 | `visitas/` | cvargas.org/visitas | el registro de uso (privado) |
 | `marca/` | | el logo, compartido por todo el sitio |
 
@@ -135,6 +136,21 @@ cambien.
 GitHub apaga las tareas programadas de un repositorio público tras 60 días sin
 cambios: el último paso del flujo la vuelve a habilitar en cada vuelta para que
 eso no pase.
+
+## Texto a Voz
+
+`voz/` convierte texto en un MP3 y audio en texto, **dentro del navegador**: lo que
+se escribe o se graba no se envía a ningún servidor. La tarjeta es privada en el
+índice, pero la dirección funciona sin sesión.
+
+- Voz: [Piper](https://huggingface.co/rhasspy/piper-voices) con onnxruntime-web,
+  piper-phonemize (espeak-ng) y lamejs, en `worker-voz.js`. La voz argentina deriva
+  de [OpenSLR 61](https://www.openslr.org/61/) (CC BY-SA 4.0). No hay voz chilena.
+- Transcripción: Whisper base con transformers.js, en `worker-texto.js`.
+- Las librerías vienen de jsDelivr y los modelos de Hugging Face; quedan guardados
+  en el navegador después de la primera descarga.
+- Al editar un worker hay que subir su versión en `app.js`, y la de `app.js` en
+  `index.html`.
 
 ## La página del taller
 
