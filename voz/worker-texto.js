@@ -1,14 +1,17 @@
 // Audio → texto con Whisper (transformers.js), dentro del navegador.
-import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0";
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0";
 
-const MODELO = "onnx-community/whisper-base";
+// Motor sin las partes de GPU: medido, usa ~660 MB contra ~2 GB de la variante con GPU,
+// que en iPhone hacía que el navegador cerrara la página. Es la versión que pide transformers 4.3.0.
+const MOTOR_LIVIANO = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded";
+let modelo = "onnx-community/whisper-base";
 let asr = null, conGPU = false;
 
 async function cargar(gpu) {
   let fp16 = false;
   if (gpu) try { fp16 = (await navigator.gpu.requestAdapter()).features.has("shader-f16"); } catch { gpu = false; }
   const archivos = {};
-  asr = await pipeline("automatic-speech-recognition", MODELO, {
+  asr = await pipeline("automatic-speech-recognition", modelo, {
     device: gpu ? "webgpu" : "wasm",
     dtype: gpu ? { encoder_model: fp16 ? "fp16" : "fp32", decoder_model_merged: "q4" } : "q8",
     progress_callback: (p) => {
@@ -24,9 +27,12 @@ async function cargar(gpu) {
 // Frases que Whisper inventa cuando hay silencio o ruido
 const INVENTADO = /amara\.org|subt[ií]tulos (realizados )?por/i;
 
-async function transcribir(trozos) {
+async function transcribir({ trozos, telefono, minimo }) {
   if (!asr) {
-    try { await cargar(!!navigator.gpu); } catch (e) { if (!navigator.gpu) throw e; await cargar(false); }
+    if (minimo) modelo = "onnx-community/whisper-tiny";
+    if (telefono) env.backends.onnx.wasm.wasmPaths = { mjs: MOTOR_LIVIANO + ".mjs", wasm: MOTOR_LIVIANO + ".wasm" };
+    const gpu = !telefono && !!navigator.gpu;
+    try { await cargar(gpu); } catch (e) { if (!gpu) throw e; await cargar(false); }
   }
   const textos = [];
   for (let n = 0; n < trozos.length; n++) {

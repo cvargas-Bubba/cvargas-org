@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 // ---------- Motores (cada uno en su Worker) ----------
 const MOTORES = {
   voz: () => new Worker("worker-voz.js?v=20261228a"),
-  texto: () => new Worker("worker-texto.js?v=20261228a", { type: "module" }),
+  texto: () => new Worker("worker-texto.js?v=20261228b", { type: "module" }),
 };
 let motor = null, motorTipo = null;
 
@@ -143,6 +143,20 @@ function modo(aTexto) {
 $("modoVoz").onclick = () => modo(false);
 $("modoTexto").onclick = () => modo(true);
 
+const TELEFONO = /Android|iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPad se presenta como Mac
+
+// Si el teléfono cierra la página por falta de memoria, la marca queda puesta y al volver
+// se usa el modelo mínimo. Salir a propósito sí avisa (pagehide) y la borra.
+const MARCA = "tv2-transcribiendo";
+addEventListener("pagehide", () => localStorage.removeItem(MARCA));
+if (localStorage.getItem(MARCA)) {
+  localStorage.removeItem(MARCA);
+  localStorage.setItem("tv2-minimo", "1");
+  modo(true);
+  estadoTexto("El teléfono cerró la página por falta de memoria. Desde ahora se usará un modelo más liviano: graba de nuevo.", true);
+}
+
 const HZ = 16000; // lo que espera Whisper
 
 async function decodificar(blob) {
@@ -197,7 +211,9 @@ async function transcribir(blob) {
   estadoTexto("Preparando…");
   try {
     const trozos = cortar(await decodificar(blob));
-    const texto = trozos.length && await despierto(() => pedir("texto", trozos, estadoTexto, "Pasando a texto…"));
+    localStorage.setItem(MARCA, "1");
+    const texto = trozos.length && await despierto(() => pedir("texto",
+      { trozos, telefono: TELEFONO, minimo: !!localStorage.getItem("tv2-minimo") }, estadoTexto, "Pasando a texto…"));
     if (!texto) throw new Error("No se escuchó ninguna voz en el audio.");
     $("transcrito").value = texto;
     $("resultadoTexto").hidden = false;
@@ -206,6 +222,7 @@ async function transcribir(blob) {
     estadoTexto(e.message, true);
     $("reintentar").hidden = false; // la grabación no se pierde
   } finally {
+    localStorage.removeItem(MARCA);
     $("grabar").disabled = $("elegir").disabled = false;
   }
 }
