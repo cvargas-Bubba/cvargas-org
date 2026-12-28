@@ -152,6 +152,9 @@ se escribe o se graba no se envía a ningún servidor, salvo que se active Groq.
   en el repositorio, y en ese modo el audio sí se envía a Groq.
 - Las librerías vienen de jsDelivr y los modelos de Hugging Face; quedan guardados
   en el navegador después de la primera descarga.
+- `voz/grabar/` (sin enlace desde la app) graba `frases.txt` una por una y arma un .zip para
+  entrenar una voz propia de Piper. Las grabaciones quedan en el teléfono; **no se suben al
+  repositorio, que es público**.
 - Al editar un worker hay que subir su versión en `app.js`, y la de `app.js` en
   `index.html`.
 

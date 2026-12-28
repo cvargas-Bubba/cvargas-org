@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grabar mi voz</title>
+<link rel="icon" href="../icono.png">
+<style>
+  :root { color-scheme: light dark;
+    --fondo: light-dark(#f3f5f4, #131816); --panel: light-dark(#fff, #1c2320);
+    --texto: light-dark(#17211d, #e7edea); --suave: light-dark(#56635d, #9caaa3);
+    --borde: light-dark(#c9d2cd, #38443e); --error: light-dark(#a92318, #ff9c90); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  progress { width: 100%; accent-color: #2b8a62; }
+  .suave { color: var(--suave); font-size: .9rem; margin: 4px 0 16px; }
+  #frase { min-height: 8.5rem; display: flex; align-items: center; margin: 0; padding: 16px;
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; font-size: 1.5rem; line-height: 1.35; }
+  button { font: inherit; font-weight: 600; color: inherit; padding: 12px; border: 1px solid var(--borde);
+    border-radius: 8px; background: var(--panel); cursor: pointer; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: 3px solid #2b8a62; outline-offset: 2px; }
+  #grabar { width: 100%; padding: 22px; font-size: 1.2rem; background: #126b43; color: #fff; border-color: transparent; }
+  #grabar.grabando { background: #b3261e; }
+  .fila { display: flex; gap: 10px; margin-top: 12px; }
+  .fila button { flex: 1; }
+  #estado { min-height: 3em; margin: 12px 0; }
+  .error { color: var(--error); }
+  details { margin-top: 20px; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grabar mi voz</h1>
+  <progress id="barra" value="0" max="1" aria-label="Avance"></progress>
+  <p class="suave" id="avance"></p>
+  <p id="frase"></p>
+  <p id="estado" role="status"></p>
+  <button id="grabar" disabled>Grabar</button>
+  <div class="fila">
+    <button id="anterior">Anterior</button>
+    <button id="escuchar" disabled>Escuchar</button>
+    <button id="siguiente">Siguiente</button>
+  </div>
+  <div class="fila"><button id="exportar" disabled>Guardar grabaciones</button></div>
+  <details open>
+    <summary>Cómo grabar</summary>
+    <ul>
+      <li>En una pieza silenciosa, sin eco, tele ni ventilador.</li>
+      <li>Teléfono a unos 20 cm de la boca, siempre a la misma distancia. Sin audífonos.</li>
+      <li>Lee como hablas normalmente, con tu tono de siempre, tal como está escrito.</li>
+      <li>Si te equivocas, toca Grabar otra vez: reemplaza la anterior.</li>
+      <li>Puedes parar y seguir otro día en este mismo teléfono y navegador.</li>
+    </ul>
+    <p class="suave">Las grabaciones quedan solo en este teléfono hasta que toques Guardar grabaciones.
+      No uses incógnito, y guárdalas dentro de la semana: el iPhone puede borrar los datos de sitios sin uso.</p>
+  </details>
+</main>
+<script type="module" src="grabar.js?v=20261228a"></script>
+<script src="../../registro.js?v=20261102e" data-app="voz"></script>
+</body>
+</html>
