@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- Motores (cada uno en su Worker) ----------
 const MOTORES = {
-  voz: () => new Worker("worker-voz.js?v=20261228a"),
+  voz: () => new Worker("worker-voz.js?v=20261229a"),
   texto: () => new Worker("worker-texto.js?v=20261228b", { type: "module" }),
 };
 let motor = null, motorTipo = null;
@@ -69,11 +69,78 @@ for (const c of campos) {
 }
 $("cuenta").textContent = $("texto").value.length;
 
+// ---------- Mi voz: archivo propio, guardado solo en este navegador ----------
+function avisoMia(msg, error = false) {
+  $("estadoMia").textContent = msg;
+  $("estadoMia").classList.toggle("error", error);
+}
+function pintarMia(hay) {
+  const opcion = $("voz").querySelector("[value=mia]");
+  if (hay && !opcion) $("voz").prepend(new Option("Mi voz", "mia"));
+  if (!hay && opcion) {
+    const elegida = opcion.selected;
+    opcion.remove();
+    if (elegida) $("voz").selectedIndex = 0;
+  }
+  $("borrarMia").hidden = !hay;
+}
+function elegirVoz(valor) {
+  $("voz").value = valor;
+  $("voz").dispatchEvent(new Event("input")); // guarda la elección y descarta el audio anterior
+}
+function soltarMotorVoz() { // el motor conserva en memoria la voz anterior
+  if (motorTipo !== "voz") return;
+  motor.terminate();
+  motor = motorTipo = null;
+}
+(async () => {
+  const hay = !!await (await caches.open("mi-voz")).match("mi-voz.onnx");
+  const elegida = localStorage.getItem("tv2-voz") === "mia";
+  pintarMia(hay);
+  if (elegida && hay) $("voz").value = "mia";
+  if (elegida && !hay) {
+    $("ajusteMia").open = true;
+    avisoMia("El navegador borró tu voz guardada. Vuelve a cargarla.", true);
+  }
+})().catch(console.error);
+
+$("cargarMia").onclick = () => $("archivoMia").click();
+$("archivoMia").onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (!/\.onnx$/i.test(f.name) || f.size < 1e7) {
+    return avisoMia(`«${f.name}» no es el archivo de la voz. Elige mi-voz.onnx, el que pesa unos 64 MB.`, true);
+  }
+  for (const id of ["cargarMia", "borrarMia", "generar"]) $(id).disabled = true;
+  avisoMia("Guardando tu voz…");
+  try {
+    navigator.storage?.persist?.().catch(() => {}); // pide que el navegador no la borre
+    await (await caches.open("mi-voz")).put("mi-voz.onnx", new Response(f));
+    soltarMotorVoz();
+    pintarMia(true);
+    elegirVoz("mia");
+    avisoMia("Listo: «Mi voz» quedó elegida. Escribe algo y toca Escuchar.");
+  } catch (err) {
+    console.error(err);
+    avisoMia("No se pudo guardar tu voz. Revisa que el teléfono tenga espacio libre.", true);
+  } finally {
+    for (const id of ["cargarMia", "borrarMia", "generar"]) $(id).disabled = false;
+  }
+};
+$("borrarMia").onclick = async () => {
+  await caches.delete("mi-voz");
+  soltarMotorVoz();
+  pintarMia(false);
+  elegirVoz($("voz").value);
+  avisoMia("Se quitó tu voz de este teléfono.");
+};
+
 $("generar").onclick = async () => {
   const texto = $("texto").value.trim();
   if (!texto) { estado("Escribe algo primero.", true); $("texto").focus(); return; }
   descartar();
-  for (const id of ["generar", ...campos]) $(id).disabled = true;
+  for (const id of ["generar", "cargarMia", "borrarMia", ...campos]) $(id).disabled = true;
   estado("Generando audio…");
   try {
     const mp3 = await despierto(() => pedir("voz",
@@ -89,7 +156,7 @@ $("generar").onclick = async () => {
   } catch (e) {
     estado(e.message, true);
   } finally {
-    for (const id of ["generar", ...campos]) $(id).disabled = false;
+    for (const id of ["generar", "cargarMia", "borrarMia", ...campos]) $(id).disabled = false;
   }
 };
 

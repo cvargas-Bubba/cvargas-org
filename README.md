@@ -152,6 +152,9 @@ se escribe o se graba no se envía a ningún servidor, salvo que se active Groq.
   en el repositorio, y en ese modo el audio sí se envía a Groq.
 - Las librerías vienen de jsDelivr y los modelos de Hugging Face; quedan guardados
   en el navegador después de la primera descarga.
+- «Mi voz»: la persona elige en su teléfono el `mi-voz.onnx` que deja el cuaderno en su Drive;
+  se guarda en la caché `mi-voz` de ese navegador. **El archivo nunca va al repo**: es público y
+  serviría para imitar su voz.
 - `voz/grabar/` (sin enlace desde la app) graba `frases.txt` una por una y arma un .zip para
   entrenar una voz propia de Piper. Las grabaciones quedan en el teléfono; **no se suben al
   repositorio, que es público**.

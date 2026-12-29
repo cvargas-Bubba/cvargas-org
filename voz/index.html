@@ -39,10 +39,10 @@
   .acciones button { flex: 1 1 200px; }
   #whatsapp { background: #126b43; color: #fff; border-color: transparent; }
   [role=status] { min-height: 1.5em; margin: 12px 0 0; color: var(--suave); }
-  #ajusteGroq { margin-top: 24px; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; }
-  #ajusteGroq summary { cursor: pointer; font-weight: 600; }
-  #ajusteGroq a { color: inherit; }
-  #ajusteGroq input { font: inherit; color: inherit; width: 100%; padding: 10px; margin: 4px 0 12px;
+  .ajuste { margin-top: 24px; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; }
+  .ajuste summary { cursor: pointer; font-weight: 600; }
+  .ajuste a { color: inherit; }
+  .ajuste input { font: inherit; color: inherit; width: 100%; padding: 10px; margin: 4px 0 12px;
     background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; }
   #elegirMotor { display: block; margin-bottom: 16px; font-size: .9rem; color: var(--suave); }
   .pie { margin-top: 32px; font-size: .85rem; color: var(--suave); }
@@ -98,6 +98,18 @@
       <button id="descargar">Descargar MP3</button>
     </div>
   </section>
+
+  <details class="ajuste" id="ajusteMia">
+    <summary>Usar mi propia voz</summary>
+    <p>Elige el archivo <strong>mi-voz.onnx</strong> de tu voz entrenada (unos 64 MB).
+      Se guarda solo en este teléfono: no se publica ni se envía.</p>
+    <div class="fuente">
+      <button id="cargarMia">Elegir mi-voz.onnx…</button>
+      <button id="borrarMia" hidden>Quitar mi voz</button>
+      <input id="archivoMia" type="file" hidden>
+    </div>
+    <p id="estadoMia" role="status"></p>
+  </details>
   </div>
 
   <div id="panelTexto" hidden>
@@ -122,7 +134,7 @@
         <button id="copiar">Copiar texto</button>
       </div>
     </section>
-    <details id="ajusteGroq">
+    <details class="ajuste">
       <summary>Transcripción más precisa (gratis)</summary>
       <p>Usa el modelo grande de Groq por internet. Crea una clave en
         <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> y pégala aquí.
@@ -140,7 +152,7 @@
   </div>
   <p class="pie">Lo que escribes y grabas no sale de tu teléfono, salvo que transcribas con Groq. La primera vez cada modo del teléfono descarga unos 80 MB: mejor con WiFi.</p>
 </main>
-<script type="module" src="app.js?v=20261228c"></script>
+<script type="module" src="app.js?v=20261229a"></script>
 <script src="../registro.js?v=20261102e" data-app="voz"></script>
 </body>
 </html>

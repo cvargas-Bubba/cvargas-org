@@ -32,12 +32,33 @@ async function bajar(url, avisar) {
   return blob.arrayBuffer();
 }
 
+// Voz propia: el archivo lo elige la persona (app.js lo guarda en esta caché) y nunca se publica.
+// Todas salen de grabar/entrenar-mi-voz.ipynb, así que la configuración es fija y basta con el .onnx.
+const CONFIG_MIA = {
+  audio: { sample_rate: 22050 }, espeak: { voice: "es-419" },
+  inference: { noise_scale: 0.667, length_scale: 1, noise_w: 0.8 },
+};
+async function cargarMia() {
+  const guardada = await (await caches.open("mi-voz")).match("mi-voz.onnx");
+  if (!guardada) throw new Error("El navegador borró tu voz. Vuelve a cargarla en «Usar mi propia voz».");
+  try {
+    sesion = await ort.InferenceSession.create(await guardada.arrayBuffer(), { executionProviders: ["wasm"] });
+  } catch (e) {
+    console.error(e);
+    throw new Error("No se pudo abrir tu voz. Vuelve a cargar el archivo mi-voz.onnx.");
+  }
+  config = CONFIG_MIA;
+}
+
 async function cargarVoz(ruta) {
   if (ruta === vozCargada) return;
   await sesion?.release();
   sesion = vozCargada = null;
-  config = JSON.parse(new TextDecoder().decode(await bajar(VOCES + ruta + ".onnx.json")));
-  sesion = await ort.InferenceSession.create(await bajar(VOCES + ruta + ".onnx", true), { executionProviders: ["wasm"] });
+  if (ruta === "mia") await cargarMia();
+  else {
+    config = JSON.parse(new TextDecoder().decode(await bajar(VOCES + ruta + ".onnx.json")));
+    sesion = await ort.InferenceSession.create(await bajar(VOCES + ruta + ".onnx", true), { executionProviders: ["wasm"] });
+  }
   vozCargada = ruta;
 }
 
